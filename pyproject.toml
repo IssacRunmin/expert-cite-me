@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "expertcite"
+version = "0.1.0"
+description = "Scripts and utilities for academic citations, scholar profiles, and related crawling workflows."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "cohere>=5.0",
+    "dspy>=2.5",
+    "openpyxl>=3.1",
+    "pandas>=2.0",
+    "pycryptodome>=3.20",
+    "pypinyin>=0.50",
+    "requests>=2.31",
+    "scholarly>=1.7",
+    "selenium>=4.15",
+    "tqdm>=4.66",
+    "urlextract>=1.8",
+    "zhipuai>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["expertcite*"]
