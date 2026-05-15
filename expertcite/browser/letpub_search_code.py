@@ -11,7 +11,7 @@ from selenium.webdriver.support.ui import Select
 from selenium.common.exceptions import StaleElementReferenceException, \
     UnexpectedAlertPresentException, NoSuchElementException
 
-PROJECT = "润民merge/YQ20250515_F0205_非JQ和CJ" #  
+PROJECT = "data/YQ20250515_F0205_非JQ和CJ" #  
 REPROCESS = False
 COLUMNS = ("人名", "单位", "职称", "title", "年龄", "代码", "研究方向")
 EMAIL = "ourunmin@zju.edu.cn"

@@ -18,11 +18,12 @@ from typing import Dict, List, Any, Union
 
 from bs4 import BeautifulSoup
 from scholarly import scholarly
-from scholarly import ProxyGenerator
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
+
+from expertcite.scholar.common import PaperInfo
 
 PARENT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PDF_DIR = os.path.join(PARENT_DIR, "data", "papers")
@@ -38,83 +39,7 @@ PDF_PROXY = {
     "https": "http://runmin:db2013@127.0.0.1:7082"
 }
 
-# define the paper info dict
-class PaperInfo:
-    def __init__(self, id:int, title:str, year:int, scholars:dict, publication:str, 
-                 citations:Union[List[int], Dict[int, List[List]]],
-                 authors:str="", url:str="", pdf_url:str="", abstract:str="", author_ids:List[str]=None):
-        self.ID = id
-        self.Title = title
-        self.Year = year
-        self.Scholars = copy.deepcopy(scholars)
-        self.Publication = publication
-        if isinstance(citations, list):
-            self.Citations:Dict[int, List[List]] = {}
-            for citation in citations:
-                self.Citations[citation] = []
-        elif isinstance(citations, dict):
-            self.Citations = copy.deepcopy(citations)
-        self.Authors = authors
-        if author_ids is None:
-            self.AuthorIDs = []
-        self.Abstract = abstract
-        self.URL = url
-        self.PDF = pdf_url
-    
-    def __init__(self, info:dict):
-        self.ID = info['ID']
-        self.Title = info['Title']
-        self.Year = info['Year']
-        self.Scholars = copy.deepcopy(info['Scholars'])
-        self.Publication = info['Publication']
-        self.Citations = copy.deepcopy(info['Citations'])
-        self.Authors = info.get('Authors', "")
-        self.AuthorIDs = info.get('AuthorIDs', [])
-        self.Abstract = info.get('Abstract', "")
-        self.URL = info.get('URL', "")
-        self.PDF = info.get('PDF', "")
 
-    @property
-    def pdf_name(self):
-        pdf_name = self.Title.replace(' ', '_') + '.pdf'
-        # replace the special characters so that the file name is valid
-        pdf_name = pdf_name.replace('/', '_')
-        pdf_name = pdf_name.replace(':', '_')
-        pdf_name = pdf_name.replace('?', '')
-        pdf_name = pdf_name.replace('$', '')
-        return pdf_name
-    
-    @property
-    def pdf_name_with_id_pub(self):
-        publication = self.Publication
-        # tuncate the publication after "'\d{2}"
-        year_match = re.match(r".* '(\d{2})", publication)
-        pdf_name = self.pdf_name
-        while '__' in pdf_name:
-            pdf_name = pdf_name.replace('__', '_')
-        if year_match:
-            publication = publication[:year_match.end()]
-        publication = publication.replace(' ', '')
-        if publication.startswith('null'):
-            publication = 'arXiv' + publication[4:]
-        return f"{self.ID:03d}-[{publication}]{pdf_name}"
-        
-    # str and display, instead of xxx object at xxx
-    def __str__(self):
-        return f"{self.Title}"
-
-def search_scholar(info:PaperInfo):
-    """
-    search google scholar by paper title, get the first result
-    """
-    # directly search by paper title
-    result:dict = scholarly.search_single_pub(info.Title)
-    if result is not None:
-        info.Authors = result['bib']['author']
-        info.Abstract = result['bib']['abstract']
-        info.AuthorIDs = result['author_id']
-        info.URL = result['pub_url']
-        info.PDF = result.get('eprint_url', "")
 
 def download_paper_pdf(idx, len_paper, paper:PaperInfo):
     """ 下载单个论文 PDF """
